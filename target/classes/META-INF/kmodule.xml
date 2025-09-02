@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kmodule xmlns="http://www.drools.org/xsd/kmodule">
+    <!-- 定义KieBase，包含规则 -->
+    <kbase name="defaultKieBase" packages="rules">
+        <!-- 定义KieSession，用于执行规则 -->
+        <ksession name="defaultKieSession" default="true"/>
+    </kbase>
+</kmodule>

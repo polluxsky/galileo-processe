@@ -1,0 +1,70 @@
+package com.ane56.ops.galileo.rules;
+
+import com.ane56.ops.galileo.model.GatewayLog;
+import com.ane56.ops.galileo.service.LogProcessorService.RiskScoreResult;
+
+// 规则包定义
+rule "High Response Time Rule"
+    @description("当响应时间超过1秒时增加风险评分")
+    when
+        log : GatewayLog(responseTime > 1000)
+        result : RiskScoreResult()
+    then
+        result.addScore(20);
+        System.out.println("规则触发: 高响应时间 - 请求ID: " + log.getRequestId() + ", 响应时间: " + log.getResponseTime() + "ms");
+end
+
+rule "Abnormal Status Code Rule"
+    @description("当状态码为4xx或5xx时增加风险评分")
+    when
+        log : GatewayLog(statusCode >= 400, statusCode < 600)
+        result : RiskScoreResult()
+    then
+        if (log.getStatusCode() >= 500) {
+            result.addScore(30); // 服务器错误评分更高
+        } else {
+            result.addScore(15); // 客户端错误评分较低
+        }
+        System.out.println("规则触发: 异常状态码 - 请求ID: " + log.getRequestId() + ", 状态码: " + log.getStatusCode());
+end
+
+rule "Frequent Request Rule"
+    @description("当请求URL包含特定频繁请求路径时增加风险评分")
+    when
+        log : GatewayLog(requestUrl matches ".*(login|auth|token).*", method == "POST")
+        result : RiskScoreResult()
+    then
+        result.addScore(25);
+        System.out.println("规则触发: 频繁请求检测 - 请求ID: " + log.getRequestId() + ", 请求URL: " + log.getRequestUrl());
+end
+
+rule "Sensitive Path Access Rule"
+    @description("当访问敏感路径时增加风险评分")
+    when
+        log : GatewayLog(requestUrl matches ".*(admin|api|system).*")
+        result : RiskScoreResult()
+    then
+        result.addScore(35);
+        System.out.println("规则触发: 敏感路径访问 - 请求ID: " + log.getRequestId() + ", 请求URL: " + log.getRequestUrl());
+end
+
+rule "Multiple Failed Attempts Rule"
+    @description("当短时间内多次失败请求时增加风险评分")
+    when
+        log : GatewayLog(statusCode >= 400, statusCode < 500)
+        result : RiskScoreResult()
+        // 这里可以添加更多条件，如IP地址在短时间内有多次失败请求的历史记录
+    then
+        result.addScore(10);
+        System.out.println("规则触发: 多次失败尝试 - 请求ID: " + log.getRequestId() + ", IP: " + log.getIp());
+end
+
+rule "Empty User Agent Rule"
+    @description("当User-Agent为空时增加风险评分")
+    when
+        log : GatewayLog(userAgent == null || userAgent.isEmpty())
+        result : RiskScoreResult()
+    then
+        result.addScore(20);
+        System.out.println("规则触发: 空User-Agent - 请求ID: " + log.getRequestId() + ", IP: " + log.getIp());
+end

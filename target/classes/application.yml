@@ -1,0 +1,55 @@
+server:
+  port: 8090
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+  application:
+    name: galileo-processer
+
+  # Kafka配置
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: galileo-processer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+  
+  # Redis配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 60000
+
+# 外部API配置
+galileo-api:
+  url: http://${galileo-api-host:localhost}:8081/api/v1
+  rules-endpoint: /config/listRules
+  report-endpoint: /report
+
+# Drools配置
+drools:
+  rules-path: classpath:rules/
+  refresh-interval: 300000 # 5分钟，单位毫秒
+
+# 风险评分配置
+risk-score:
+  threshold: 70
+  cache-expiry: 3600 # 缓存过期时间，单位秒
+  username-header-field: X-User-Info # 包含用户名的header字段名
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.ane56.ops.galileo: DEBUG
+    org.springframework.kafka: INFO
+    org.springframework.data.redis: INFO
+    org.drools: INFO
